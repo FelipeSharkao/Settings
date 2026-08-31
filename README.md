@@ -13,6 +13,7 @@ These are Arch packages. Adapt them if your using something else.
 - wlogout
 - xdg-desktop-portal-hyprland
 - hyprpolkitagent
+- hyprshutdown
 - mako
 - vicinae
 - wl-clipboard
@@ -52,9 +53,9 @@ These are Arch packages. Adapt them if your using something else.
 - ghcup-hs-bin
 - arrpc
 
-### Zsh
+### Shell
 
-- zsh
+- nu
 - neovim-remote
 - fastfetch
 - asdf-vm

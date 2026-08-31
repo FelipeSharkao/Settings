@@ -5,3 +5,4 @@ hypr/workspaces.lua
 hypr/workspaces.conf
 hypr/colors.lua
 aether/theme
+shell/nushell/history.*

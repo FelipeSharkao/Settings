@@ -1,0 +1,88 @@
+#!/usr/bin/env nu
+
+use std/iter
+use std/log
+
+const BASEDIR = path self | path dirname
+const THEMES  = "~/.themes" | path expand
+
+$BASEDIR > ~/.local/share/settings_path
+
+link shell/profile   .profile
+link shell/profile   .xprofile
+link shell/nushell   .config/nushell
+link nvim            .config/nvim
+link kitty           .config/kitty
+link aether          .config/aether
+link lazygit         .config/lazygit
+link mako            .config/mako
+link vicinae         .config/vicinae
+link hypr            .config/hypr
+link wlogout         .config/wlogout
+link nwg-panel       .config/nwg-panel
+link yazi            .config/yazi
+link sourcekit-lsp   .config/sourcekit-lsp
+link opencode        .config/opencode
+link opencode/skills .agents/skills
+link opencode/skills .claude/skills
+link .editorconfig   .editorconfig
+link _clang-format   .clang-format
+
+theme_zip https://www.gnome-look.org/p/1876396 [
+    [file      theme           ];
+    [Dark.zip  MarshmallowDark ]
+    [Dight.zip MarshmallowLight]
+]
+
+def link [local_path: string global_path: string] {
+    let local_path  = $local_path  | path resolve $BASEDIR
+    let global_path = $global_path | path resolve $env.HOME
+
+    let type = try { $global_path | path type }
+    if ($global_path | is-not-empty) {
+        # check if path is already a symlink to local_path
+        if $type == symlink and ($global_path | path expand) == $local_path { return }
+        rm -r $global_path
+    }
+
+    mkdir ($global_path | path dirname)
+    ln -sf $local_path $global_path
+    log info $"Created symlink ($global_path) -> ($local_path)"
+}
+
+def theme_zip [theme_url: string, filenames: table<file: string, theme: string>] {
+    mkdir $THEMES
+    let theme_exists = $filenames | par-each {
+        $in.file | path resolve $THEMES | path exists
+    }
+    if ($theme_exists | all {}) { return }
+
+    log info $"Checking theme ($theme_url)"
+
+    let files = http get ($theme_url | path join loadFiles)
+
+    $filenames | par-each {|item|
+        let url = $files | iter find { $in.title == $item.file } | get url | url decode
+        log info $"Downloading ($url)"
+        let data = mktemp --dry --suffix .zip
+        http get $url | save -r $data
+        ^unzip $data -d $THEMES
+
+        ^unzip -l $data
+        | lines
+        | slice 3..-3
+        | split column -c ' ' length date time name
+        | each { $in.name | path split | get 0 }
+        | uniq
+        | each { log info $"Added theme ($in)" }
+    }
+}
+
+def "path resolve" [from: string]: string -> string {
+    let to = $in
+    if $to =~ '^(\w:)?/' {
+        $to | path expand -n
+    } else {
+        $from | path join $to | path expand -n
+    }
+}

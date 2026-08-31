@@ -187,6 +187,10 @@ vim.o.updatetime = 100 -- used for CursorHold event (for document highlighting d
 vim.o.mouse = "a" -- allow mouse
 vim.o.mousemodel = "extend" -- right click extends selection
 
+-- nu shell needs a flag to read stdin
+vim.o.shell = "nu --stdin"
+vim.o.shellpipe = "| tee { print } | save"
+
 -- set completion mode on command line to be similar to cli
 vim.o.wildmode = "list:longest"
 

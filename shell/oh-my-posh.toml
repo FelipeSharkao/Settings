@@ -1,0 +1,142 @@
+# Adapted from https://github.com/JanDeDobbeleer/oh-my-posh/blob/main/themes/hunk.omp.json
+# Changes:
+# - Removed the root segment
+# - Added spacing for the OS icon
+# - Adjusted the prompt color based on status code
+# - Added Rust and Bun icons
+# - Added transient and secondary prompt
+
+"$schema" = "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json"
+final_space = true
+version = 5
+
+[[blocks]]
+type = "prompt"
+alignment = "left"
+
+[[blocks.segments]]
+type = "os"
+background = "#c44569"
+foreground = "#ffffff"
+style = "diamond"
+leading_diamond = ""
+template = "{{.Icon}} "
+
+[[blocks.segments]]
+type = "path"
+background = "#c44569"
+foreground = "#ffffff"
+style = "powerline"
+powerline_symbol = ""
+template = "{{ .Path }} "
+
+[blocks.segments.options]
+style = "full"
+
+[[blocks.segments]]
+type = "node"
+background = "#f78fb3"
+foreground = "#ffffff"
+style = "powerline"
+powerline_symbol = ""
+template = "  {{ if .PackageManagerIcon }}{{ .PackageManagerIcon }} {{ end }}{{ .Full }} "
+
+[[blocks.segments]]
+type = "bun"
+background = "#f78fb3"
+foreground = "#ffffff"
+style = "powerline"
+powerline_symbol = ""
+template = "  {{ .Full }} "
+
+[[blocks.segments]]
+type = "rust"
+background = "#f78fb3"
+foreground = "#ffffff"
+style = "powerline"
+powerline_symbol = ""
+template = "  {{ .Full }} "
+
+[[blocks.segments]]
+type = "python"
+background = "#f78fb3"
+foreground = "#ffffff"
+style = "powerline"
+powerline_symbol = ""
+template = "  {{ if .Error }}{{ .Error }}{{ else }}{{ if .Venv }}{{ .Venv }} {{ end }}{{ .Full }}{{ end }} "
+
+[blocks.segments.options]
+fetch_version = false
+
+[[blocks.segments]]
+type = "git"
+background = "#caffbf"
+background_templates = [
+    "{{ if or (.Working.Changed) (.Staging.Changed) }}#FCA17D{{ end }}",
+    "{{ if and (gt .Ahead 0) (gt .Behind 0) }}#f26d50{{ end }}",
+    "{{ if gt .Ahead 0 }}#89d1dc{{ end }}",
+    "{{ if gt .Behind 0 }}#f17c37{{ end }}",
+]
+foreground = "#333333"
+style = "powerline"
+powerline_symbol = ""
+template = " {{ .UpstreamIcon }} {{ .HEAD }}{{ if .Staging.Changed }}  {{ .Staging.String }}{{ end }}{{ if and (.Working.Changed) (.Staging.Changed) }} |{{ end }}{{ if .Working.Changed }}  {{ .Working.String }}{{ end }} "
+
+[blocks.segments.options]
+fetch_status = true
+fetch_upstream_icon = true
+
+[[blocks]]
+type = "prompt"
+alignment = "right"
+
+[[blocks.segments]]
+type = "executiontime"
+background = "#83769c"
+foreground = "#ffffff"
+style = "powerline"
+powerline_symbol = ""
+invert_powerline = true
+template = " {{ .FormattedMs }} "
+
+[[blocks.segments]]
+type = "status"
+background = "#cb546a"
+foreground = "#ffffff"
+style = "powerline"
+powerline_symbol = ""
+invert_powerline = true
+
+[[blocks.segments]]
+type = "session"
+background = "#86BBD8"
+foreground = "#ffffff"
+style = "powerline"
+powerline_symbol = ""
+invert_powerline = true
+template = " {{ .UserName }} "
+
+[[blocks.segments]]
+type = "shell"
+background = "#33658A"
+foreground = "#ffffff"
+style = "diamond"
+trailing_diamond = ""
+invert_powerline = true
+template = " {{ .Name }} "
+
+[[blocks]]
+type = "prompt"
+newline = true
+alignment = "left"
+
+[[blocks.segments]]
+type = "text"
+foreground = "darkGray"
+foreground_templates = ["{{ if ne .Code 0}}#cb546a{{end}}"]
+style = "plain"
+template = "❯"
+
+[secondary_prompt]
+foreground = "darkGray"
+template = "│  "

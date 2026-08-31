@@ -1,0 +1,9 @@
+#!/usr/bin/env nu
+
+# Run wine on a 64 bit environment
+@complete external
+def main [...args] {
+    $env.WINEARCH = "win64"
+    $env.WINEPREFIX = $env.WINEPREFIX? | default ($env.HOME)/.wine64
+    ^wine ...($args)
+}
