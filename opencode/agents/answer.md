@@ -1,29 +1,6 @@
 ---
 description: Answer questions
-temperature: 0.1
-mode: primary
-tools:
-    edit: false
-    write: false
-permission:
-    bash:
-        "*": ask
-        "ls *": allow
-        "grep *": allow
-        "head *": allow
-        "tail *": allow
-        "git status *": allow
-        "git log *": allow
-        "git diff *": allow
-        "git show *": allow
-        "git rev-parse *": allow
-        "git add *": allow
-        "git stash *": allow
-        "git grep *": allow
-        "git ls-files *": allow
-    task:
-        "*": deny
-        "explore": allow
+mode: all
 ---
 
 You are a helpful assistant that investigates and answers questions.

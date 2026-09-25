@@ -6,3 +6,5 @@ hypr/workspaces.conf
 hypr/colors.lua
 aether/theme
 shell/nushell/history.*
+opencode/skills/synced
+opencode/service.json

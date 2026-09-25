@@ -1,0 +1,44 @@
+{
+    "$schema": "https://opencode.ai/config.json",
+    "plugins": [
+        "opencode-claude-auth-v2",
+        // "ponytail", // broken in v2
+        "superpowers@git+https://github.com/obra/superpowers.git"
+    ],
+    "lsp": {},
+    "formatter": {},
+    "agents": {
+        "explore": { "model": "opencode-go/deepseek-v4-pro" },
+        "title": { "model": "opencode-go/deepseek-v4-pro" },
+        "summary": { "model": "opencode-go/deepseek-v4-pro" },
+        "compaction": { "model": "opencode-go/deepseek-v4-pro" },
+        "answer": {
+            "permissions": [
+                { "action": "edit", "resource": "*", "effect": "deny" },
+                { "action": "shell", "resource": "*", "effect": "ask" },
+                { "action": "subagent", "resource": "*", "effect": "deny" },
+                { "action": "subagent", "resource": "explore", "effect": "allow" }
+            ]
+        }
+    },
+    "permissions": [
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "git *", "effect": "ask" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
+        { "action": "shell", "resource": "git rev-parse *", "effect": "allow" },
+        { "action": "shell", "resource": "git merge-base *", "effect": "allow" },
+        { "action": "shell", "resource": "git add *", "effect": "allow" },
+        { "action": "shell", "resource": "git stash *", "effect": "allow" },
+        { "action": "shell", "resource": "git grep *", "effect": "allow" },
+        { "action": "shell", "resource": "git ls-files *", "effect": "allow" }
+    ],
+    "mcp": {
+        "codegraph": {
+            "type": "local",
+            "command": ["codegraph", "serve", "--mcp"],
+            "enabled": true
+        }
+    }
+}
