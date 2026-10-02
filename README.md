@@ -1,4 +1,5 @@
-Just a bunch of config files of my home system. Copy everything you like. Expect things to be broken.
+Just a bunch of config files of my home system. Copy everything you like. Expect things to
+be broken.
 
 `setup.js` will create symlinks to the home folder.
 
@@ -56,6 +57,7 @@ These are Arch packages. Adapt them if your using something else.
 ### Shell
 
 - nu
+- vivid
 - neovim-remote
 - fastfetch
 - asdf-vm

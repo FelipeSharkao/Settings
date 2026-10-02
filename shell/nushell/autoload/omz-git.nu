@@ -4,6 +4,47 @@
 # https://github.com/ohmyzsh/ohmyzsh/blob/master/lib/git.zsh
 # https://github.com/ohmyzsh/ohmyzsh/contributors
 
+const NOT_GIT = "Not in a git repo"
+
+# Outputs the name of the current branch
+# Usage example: git pull origin (git_current_branch)
+# Using '--quiet' with 'symbolic-ref' will not cause a fatal error (128) if
+# it's not a symbolic ref, but in a Git repo.
+def git_current_branch []: nothing -> string {
+    let ref = git symbolic-ref --quiet HEAD | complete
+    match $ref.exit_code {
+        0   => $ref.stdout,
+        128 => (error make NOT_GIT),
+        _   => (
+            try { git rev-parse --short HEAD e>/dev/null } catch { error make NOT_GIT }
+        ),
+    }
+    | str replace -r "^refs/heads/" ""
+    | str trim
+}
+
+# Get the default branch name from common branch names or fallback to remote HEAD
+def git_main_branch []: nothing -> string {
+    try { git rev-parse --git-dir o+e>/dev/null } catch { error make NOT_GIT }
+
+    "refs/{heads,remotes/{origin,upstream}}/{main,trunk,mainline,default,stable,master}"
+    | str expand
+    | where { (git show-ref -q --verify $in | complete).exit_code == 0 }
+    | each { split row / | last }
+    | first
+    # Fallback: try to get the default branch from remote HEAD symbolic refs
+    | default {
+        [origin upstream]
+        | each { |remote|
+            let ref = (git rev-parse --abbrev-ref ($remote)/HEAD | complete).stdout
+            if $ref =~ $"^($remote)/" { $ref | str replace -r $"^($remote)/" "" }
+        }
+        | first
+    }
+    | default main
+    | str trim
+}
+
 alias ga     = git add
 alias gaa    = git add --all
 
@@ -108,38 +149,3 @@ alias gstd   = git stash drop
 alias gstl   = git stash list
 alias gstp   = git stash pop
 alias gstu   = git stash push --include-untracked
-
-# Outputs the name of the current branch
-# Usage example: git pull origin (git_current_branch)
-# Using '--quiet' with 'symbolic-ref' will not cause a fatal error (128) if
-# it's not a symbolic ref, but in a Git repo.
-def git_current_branch []: nothing -> oneof<string, nothing> {
-    let ref = git symbolic-ref --quiet HEAD | complete
-    match $ref.exit_code {
-        0   => $ref.stdout,
-        128 => (return null), # no git repo.
-        _   => (try { git rev-parse --short HEAD e>/dev/null } catch { return null }),
-    }
-    | str replace -r "^refs/heads/" ""
-}
-
-# Get the default branch name from common branch names or fallback to remote HEAD
-def git_main_branch []: nothing -> oneof<string, nothing> {
-    try { git rev-parse --git-dir o+e>/dev/null } catch { return null }
-
-    "refs/{heads,remotes/{origin,upstream}}/{main,trunk,mainline,default,stable,master}"
-    | str expand
-    | where { (git show-ref -q --verify $in | complete).exit_code == 0 }
-    | each { split row / | last }
-    | first
-    # Fallback: try to get the default branch from remote HEAD symbolic refs
-    | default {
-        [origin upstream]
-        | each { |remote|
-            let ref = (git rev-parse --abbrev-ref ($remote)/HEAD | complete).stdout
-            if $ref =~ $"^($remote)/" { $ref | str replace -r $"^($remote)/" "" }
-        }
-        | first
-    }
-    | default main
-}

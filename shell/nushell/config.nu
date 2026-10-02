@@ -32,11 +32,26 @@ alias oc = opencode
 
 # Interactive shell config
 if $nu.is-interactive {
+    $env.config.max_last_result_size = 10mb
+
     # Restore theme from aether
     sh ~/.config/aether/theme/shell-colors.sh e> /dev/null
 
     # Cross shell prompt theme
     oh-my-posh init nu --strict --config ($env.SETTINGS)/shell/oh-my-posh.toml
+
+    # Setup fzf. Since nushell don't have eval, adding it to an autoload script is needed
+    # Autoloads run right after config, so injections like this works
+    try { fzf --nushell | save -f $"($nu.user-autoload-dirs.0)/fzf.nu" }
+
+    # Setup mise. Since nushell don't have eval, adding it to an autoload script is needed
+    # Autoloads run right after config, so injections like this works
+    try { mise activate nu | save -f $"($nu.user-autoload-dirs.0)/mise.nu" }
+
+    # Setup `ls` colors
+    $env.config.hooks.pre_prompt = $env.config.hooks.pre_prompt | append {
+        $env.LS_COLORS = (vivid generate ansi)
+    }
 
     # Cool banner
     fastfetch
