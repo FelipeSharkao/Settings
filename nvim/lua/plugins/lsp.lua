@@ -1,3 +1,5 @@
+require("lazy")
+
 local augroup = vim.api.nvim_create_augroup("lsp-config", { clear = true })
 
 ---@param language string|string[]
@@ -41,7 +43,7 @@ local function setup_servers()
 
     local no_format = {
         "gdscript",
-        "tsgo",
+        "tsc",
         "dockerls",
         "ocamllsp",
         "sourcekit",
@@ -80,32 +82,37 @@ local function setup_servers()
         },
     }
 
-    vim.lsp.config("tsgo", {
+    vim.lsp.config("tsc", {
         settings = {
             typescript = js_lang_settings,
             javascript = js_lang_settings,
         },
-        -- tsgo has poor debouncing so we have to do it on our side
-        flags = { debounce_text_changes = 500 },
     })
 
-    -- Cap the tsgo process to 3GB of RAM because it's spiking
-    local function cap_tsgo()
-        vim.system({
-            "bash",
-            "-c",
-            [[
-                for pid in $(pgrep -f "tsgo"); do
-                    rss=$(ps -o rss= -p "$pid")
-                    if [ $rss -gt $((3 * 1024 * 1024)) ]; then
-                        kill -9 "$pid"
-                    fi
-                done
-            ]],
-        })
-        vim.defer_fn(cap_tsgo, 5000)
-    end
-    vim.defer_fn(cap_tsgo, 1000)
+    -- Cap the tsc process to 4GB of RAM because it's spiking
+    local a = require("plenary.async")
+    local async_system = a.wrap(vim.system, 3)
+    a.void(function()
+        while true do
+            a.util.sleep(5000)
+
+            local obj = async_system({ "pgrep", "-f", "tsc" }, { text = true })
+            local pids = vim.split(obj.stdout, "\n", { plain = true, trimempty = true })
+
+            local fns = vim.tbl_map(function(pid)
+                local rss_obj = async_system(
+                    { "ps", "-o", "rss=", "-p", pid },
+                    { text = true }
+                )
+                local rss = tonumber(vim.trim(rss_obj.stdout))
+                if rss and rss > 4 * 1024 * 1024 then
+                    async_system({ "kill", "-9", pid }, { text = true })
+                end
+            end, pids)
+
+            a.util.join(fns)
+        end
+    end)
 
     vim.lsp.config("rust_analyzer", {
         settings = {
@@ -155,6 +162,7 @@ return {
         lazy = false,
         dependencies = {
             "neovim/nvim-lspconfig",
+            "nvim-lua/plenary.nvim",
         },
         config = function()
             require("mason").setup()
@@ -187,7 +195,7 @@ return {
             vim.lsp.enable("ocamllsp", true)
             vim.lsp.enable("gdscript", true)
             vim.lsp.enable("sourcekit", true)
-            vim.lsp.enable("tsgo", true)
+            vim.lsp.enable("tsc", true)
             vim.lsp.enable("gleam", true)
             vim.lsp.enable("c3_lsp", true)
             vim.lsp.enable("nushell", true)
@@ -244,10 +252,11 @@ return {
                     }),
                     null_ls.builtins.formatting.gdformat,
                     null_ls.builtins.diagnostics.gdlint,
-                    null_ls.builtins.diagnostics.tidy,
                     null_ls.builtins.formatting.tidy.with({
+                        filetypes = { "xml" },
                         args = function(params)
-                            local args = { "-indent", "-wrap", "-quiet" }
+                            local args =
+                                { "-indent", "-wrap", "-quiet", "--tidy-mark", "no" }
                             local ft = vim.api.nvim_get_option_value(
                                 "filetype",
                                 { buf = params.bufnr }

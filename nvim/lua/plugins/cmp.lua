@@ -1,3 +1,5 @@
+require("lazy")
+
 ---@type LazySpec[]
 return {
     {
@@ -34,10 +36,6 @@ return {
                     { name = "nvim_lsp", max_item_count = 5 },
                     { name = "buffer", max_item_count = 5 },
                 }),
-                performance = {
-                    debounce = 0,
-                    throttle = 0,
-                },
                 formatting = {
                     fields = { "icon", "abbr", "menu" },
                     format = lspkind.cmp_format({
