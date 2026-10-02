@@ -1,12 +1,12 @@
 os:
-    editPreset: nvim-remote
-
+  editPreset: nvim-remote
+  open: xdg-open {{filename}}
+  openLink: xdg-open {{link}}
 git:
-    ignoreWhitespaceInDiffView: true
-    autoForwardBranches: none
-    pagers:
-        - colorArg: always
-          pager: ~/.config/lazygit/delta.sh
-
+  ignoreWhitespaceInDiffView: true
+  autoForwardBranches: none
+  diffRenderers:
+    - colorArg: always
+      command: ~/.config/lazygit/delta.sh
 gui:
-    language: en
+  language: en
