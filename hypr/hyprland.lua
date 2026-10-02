@@ -125,12 +125,6 @@ hl.window_rule({
     float = true,
 })
 
-hl.window_rule({
-    name = "microsip-float",
-    match = { class = "microsip.exe" },
-    float = true,
-})
-
 hl.layer_rule({
     name = "vicinae-blur",
     match = { namespace = "vicinae" },
