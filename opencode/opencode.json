@@ -1,17 +1,17 @@
 {
     "$schema": "https://opencode.ai/config.json",
     "plugins": [
-        "opencode-claude-auth-v2",
+        "opencode-claude-auth-v2"
         // "ponytail", // broken in v2
-        "superpowers@git+https://github.com/obra/superpowers.git"
+        // "superpowers@git+https://github.com/obra/superpowers.git"
     ],
     "lsp": {},
     "formatter": {},
     "agents": {
-        "explore": { "model": "opencode-go/deepseek-v4-pro" },
-        "title": { "model": "opencode-go/deepseek-v4-pro" },
-        "summary": { "model": "opencode-go/deepseek-v4-pro" },
-        "compaction": { "model": "opencode-go/deepseek-v4-pro" },
+        "explore": { "model": "opencode-go/deepseek-v4-flash" },
+        "title": { "model": "opencode-go/space-bunny-free" },
+        "summary": { "model": "opencode-go/deepseek-v4-flash" },
+        "compaction": { "model": "opencode-go/deepseek-v4-flash" },
         "answer": {
             "permissions": [
                 { "action": "edit", "resource": "*", "effect": "deny" },
