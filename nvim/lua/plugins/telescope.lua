@@ -112,7 +112,7 @@ return {
                         i = {
                             ["<C-k>"] = lga_actions.quote_prompt(),
                             ["<C-i>"] = lga_actions.quote_prompt({
-                                postfix = " --iglob ",
+                                postfix = " --iglob **/*/**",
                             }),
                             ["<C-space>"] = lga_actions.to_fuzzy_refine,
                         },

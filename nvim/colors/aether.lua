@@ -54,7 +54,6 @@ end
 utils.hl_bolden_bg("ColorColumn", 0.2)
 
 for _, hl in ipairs({
-    "Visual",
     "LspReferenceText",
     "QuickFixLine",
     "GitConflictCurrent",

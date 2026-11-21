@@ -89,30 +89,28 @@ local function setup_servers()
         },
     })
 
-    -- Cap the tsc process to 4GB of RAM because it's spiking
+    -- Cap the tsc process to 3GB of RAM because it's spiking
     local a = require("plenary.async")
     local async_system = a.wrap(vim.system, 3)
     a.void(function()
         while true do
             a.util.sleep(5000)
 
-            local obj = async_system({ "pgrep", "-f", "tsc" }, { text = true })
+            local obj = async_system({ "pgrep", "-f", "tsc --lsp" }, { text = true })
             local pids = vim.split(obj.stdout, "\n", { plain = true, trimempty = true })
 
-            local fns = vim.tbl_map(function(pid)
+            for _, pid in pids do
                 local rss_obj = async_system(
                     { "ps", "-o", "rss=", "-p", pid },
                     { text = true }
                 )
                 local rss = tonumber(vim.trim(rss_obj.stdout))
-                if rss and rss > 4 * 1024 * 1024 then
+                if rss and rss > 3 * 1024 * 1024 then
                     async_system({ "kill", "-9", pid }, { text = true })
                 end
-            end, pids)
-
-            a.util.join(fns)
+            end
         end
-    end)
+    end)()
 
     vim.lsp.config("rust_analyzer", {
         settings = {
