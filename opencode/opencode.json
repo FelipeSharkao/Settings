@@ -1,17 +1,17 @@
 {
     "$schema": "https://opencode.ai/config.json",
     "plugins": [
-        "opencode-claude-auth-v2"
+        "opencode-claude-auth@latest"
         // "ponytail", // broken in v2
         // "superpowers@git+https://github.com/obra/superpowers.git"
     ],
     "lsp": {},
     "formatter": {},
     "agents": {
-        "explore": { "model": "opencode-go/deepseek-v4-flash" },
+        "explore": { "model": "opencode-go/deepseek-v4.1-flash" },
         "title": { "model": "opencode-go/space-bunny-free" },
-        "summary": { "model": "opencode-go/deepseek-v4-flash" },
-        "compaction": { "model": "opencode-go/deepseek-v4-flash" },
+        "summary": { "model": "opencode-go/deepseek-v4.1-flash" },
+        "compaction": { "model": "opencode-go/deepseek-v4.1-flash" },
         "answer": {
             "permissions": [
                 { "action": "edit", "resource": "*", "effect": "deny" },
@@ -35,10 +35,19 @@
         { "action": "shell", "resource": "git ls-files *", "effect": "allow" }
     ],
     "mcp": {
-        "codegraph": {
-            "type": "local",
-            "command": ["codegraph", "serve", "--mcp"],
-            "enabled": true
+        "servers": {
+            "codegraph": {
+                "type": "local",
+                "command": ["codegraph", "serve", "--mcp"]
+            },
+            "foxhand": {
+                "type": "remote",
+                "url": "http://localhost:8901/mcp",
+                "oauth": false,
+                "headers": {
+                    "Authorization": "Bearer {file:~/.secrets/foxhand-token}"
+                }
+            }
         }
     }
 }
