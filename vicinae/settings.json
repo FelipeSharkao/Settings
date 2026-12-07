@@ -34,6 +34,15 @@
       "browser-extension": {
          "enabled": false
       },
+      "clipboard": {
+         "preferences": {
+            "eraseOnStartup": false,
+            "evictionThreshold": "2592000",
+            "ignorePasswords": true,
+            "monitoring": true,
+            "preserveTagged": true
+         }
+      },
       "core": {
          "entrypoints": {
             "keybind-settings": {
