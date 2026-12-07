@@ -16,12 +16,21 @@ def --env "update-env" [] {
   }
 }
 export-env {
-  $env.PATH = (r#'/home/felipe/.local/share/mise/shims:/home/felipe/.bun/bin:/home/felipe/.cargo/bin:/home/felipe/Settings/scripts:/usr/local/sbin:/usr/local/bin:/usr/bin:/var/lib/flatpak/exports/bin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/usr/lib/rustup/bin'# | split row (char esep))
+  let deactivation_ops = if "__MISE_DIFF" in $env {
+    try {
+      with-env { MISE_SHELL: "nu", __MISE_RESET: "1" } { ^"/usr/bin/mise" deactivate }
+      | parse vars
+      | where name != "__MISE_ORIG_PATH"
+    } catch {
+      []
+    }
+  } else {
+    []
+  }
+  $deactivation_ops | update-env
+  $env.__MISE_ORIG_PATH = r#'/home/felipe/.bun/bin:/home/felipe/.cargo/bin:/home/felipe/Settings/scripts:/usr/local/sbin:/usr/local/bin:/usr/bin:/var/lib/flatpak/exports/bin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/usr/lib/rustup/bin'#
+$env.PATH = (r#'/home/felipe/.local/share/mise/shims:/home/felipe/.bun/bin:/home/felipe/.cargo/bin:/home/felipe/Settings/scripts:/usr/local/sbin:/usr/local/bin:/usr/bin:/var/lib/flatpak/exports/bin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/usr/lib/rustup/bin'# | split row (char esep))
 
-  'set,PATH,/home/felipe/.bun/bin:/home/felipe/.cargo/bin:/home/felipe/Settings/scripts:/usr/local/sbin:/usr/local/bin:/usr/bin:/var/lib/flatpak/exports/bin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/usr/lib/rustup/bin
-hide,MISE_SHELL,
-hide,__MISE_DIFF,
-hide,__MISE_SESSION,' | parse vars | update-env
   $env.MISE_SHELL = "nu"
   let mise_hook = {
     condition: { "MISE_SHELL" in $env }
@@ -38,7 +47,29 @@ def --env add-hook [field: cell-path new_hook: any] {
   $env.config = ($old_config | upsert $field ($old_hooks ++ [$new_hook]))
 }
 
-export def --env --wrapped main [command?: string, --help, ...rest: string] {
+# `main` is a Nushell command, so the external completer that `mise completion nu`
+# installs never sees `mise <Tab>`. Ask mise for the candidates instead.
+def "nu-complete mise" [context: string] {
+  let out = (try { ^"/usr/bin/mise" __complete_word__ --shell nu --line $context | complete } catch { null })
+  if $out == null or $out.exit_code != 0 { return null }
+  let marker = "\u{1}"
+  let lines = ($out.stdout | lines | where {|l| $l != "" })
+  let wants_paths = ($lines | any {|l| $l | str starts-with $marker })
+  let candidates = (
+    $lines
+    | where {|l| not ($l | str starts-with $marker) }
+    | each {|l|
+      let parts = ($l | split row (char tab))
+      {
+        value: ($parts | get 0)
+        description: (if ($parts | length) > 1 { $parts | get 1 } else { "" })
+      }
+    }
+  )
+  if ($candidates | is-empty) and $wants_paths { null } else { $candidates }
+}
+
+export def --env --wrapped main [command?: string@"nu-complete mise", --help, ...rest: string@"nu-complete mise"] {
   let commands = ["deactivate", "shell", "sh"]
 
   if ($command == null) {
