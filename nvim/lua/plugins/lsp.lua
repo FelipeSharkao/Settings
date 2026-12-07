@@ -92,22 +92,29 @@ local function setup_servers()
     -- Cap the tsc process to 3GB of RAM because it's spiking
     local a = require("plenary.async")
     local async_system = a.wrap(vim.system, 3)
+
+    local function kill_bloated_tsc()
+        local obj = async_system({ "pgrep", "-f", "tsc --lsp" }, { text = true })
+        local pids = vim.split(obj.stdout, "\n", { plain = true, trimempty = true })
+
+        for _, pid in ipairs(pids) do
+            local rss_obj =
+                async_system({ "ps", "-o", "rss=", "-p", pid }, { text = true })
+            local rss = tonumber(vim.trim(rss_obj.stdout))
+            if rss and rss > 3 * 1024 * 1024 then
+                async_system({ "kill", "-9", pid }, { text = true })
+            end
+        end
+    end
+
     a.void(function()
         while true do
             a.util.sleep(5000)
-
-            local obj = async_system({ "pgrep", "-f", "tsc --lsp" }, { text = true })
-            local pids = vim.split(obj.stdout, "\n", { plain = true, trimempty = true })
-
-            for _, pid in pids do
-                local rss_obj = async_system(
-                    { "ps", "-o", "rss=", "-p", pid },
-                    { text = true }
-                )
-                local rss = tonumber(vim.trim(rss_obj.stdout))
-                if rss and rss > 3 * 1024 * 1024 then
-                    async_system({ "kill", "-9", pid }, { text = true })
-                end
+            local ok, err = pcall(kill_bloated_tsc)
+            if not ok then
+                vim.schedule(function()
+                    vim.notify("tsc watcher: " .. tostring(err), vim.log.levels.WARN)
+                end)
             end
         end
     end)()
